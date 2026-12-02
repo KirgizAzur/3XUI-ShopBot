@@ -162,6 +162,20 @@ def main():
         except Exception as exc:
             logger.error("Ошибка автозапуска Telegram-бота: %s", exc, exc_info=True)
 
+        # Support-бот (если настроен) — поднимаем вместе с основным,
+        # чтобы после перезагрузки сервера работали оба.
+        try:
+            from shop_bot.webhook_server import app as webapp
+            support = webapp._support_bot_controller
+            support.set_loop(asyncio.get_running_loop())
+            sresult = support.start()
+            if sresult.get("status") == "success":
+                logger.info("Автозапуск support-бота: %s", sresult.get("message"))
+            else:
+                logger.warning("Автозапуск support-бота не выполнен: %s", sresult.get("message"))
+        except Exception as exc:
+            logger.error("Ошибка автозапуска support-бота: %s", exc, exc_info=True)
+
     async def start_services():
         loop = asyncio.get_running_loop()
         bot_controller.set_loop(loop)
