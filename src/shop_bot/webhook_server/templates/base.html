@@ -12,6 +12,7 @@
 		<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}" />
 		<meta name="theme-color" content="#ae3ec9" />
 		<meta name="csrf-token" content="{{ csrf_token() }}" />
+		<script>window.APP_BASE = "{{ request.script_root }}";</script>
 		<!-- Tabler CSS (Bootstrap 5-based) -->
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler.min.css" />
 		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta20/dist/css/tabler-flags.min.css" />

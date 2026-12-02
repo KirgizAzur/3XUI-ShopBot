@@ -822,6 +822,7 @@ body {
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 <script>
+  const API_BASE = "{{ request.script_root }}/api/button-configs";
 class ButtonConstructor {
   constructor() {
     // Load saved menu type from localStorage or default to main_menu
@@ -1308,7 +1309,7 @@ class ButtonConstructor {
 
   async loadButtons() {
     try {
-      const response = await fetch(`/api/button-configs/${this.currentMenuType}`, {
+      const response = await fetch(`${API_BASE}/${this.currentMenuType}`, {
         headers: {
           'X-CSRFToken': this.getCSRFToken()
         }
@@ -1536,7 +1537,7 @@ class ButtonConstructor {
     console.log('Saving button data:', data);
 
     try {
-      const response = await fetch(`/api/button-configs/${this.selectedButton.id}`, {
+      const response = await fetch(`${API_BASE}/${this.selectedButton.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1598,7 +1599,7 @@ class ButtonConstructor {
     };
 
     try {
-      const response = await fetch('/api/button-configs', {
+      const response = await fetch(API_BASE, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1629,7 +1630,7 @@ class ButtonConstructor {
     if (!confirm('Вы уверены, что хотите удалить эту кнопку?')) return;
 
     try {
-      const response = await fetch(`/api/button-configs/${buttonId}`, {
+      const response = await fetch(`${API_BASE}/${buttonId}`, {
         method: 'DELETE',
         headers: {
           'X-CSRFToken': this.getCSRFToken()
@@ -1796,7 +1797,7 @@ class ButtonConstructor {
     try {
       console.log('Saving button orders for', this.currentMenuType, ':', buttonOrders);
       
-      const response = await fetch(`/api/button-configs/${this.currentMenuType}/reorder`, {
+      const response = await fetch(`${API_BASE}/${this.currentMenuType}/reorder`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1832,7 +1833,7 @@ class ButtonConstructor {
     }
     
     try {
-      const response = await fetch('/api/button-configs/force-migration', {
+      const response = await fetch(API_BASE + '/force-migration', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

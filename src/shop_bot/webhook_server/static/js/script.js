@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const resp = await fetch(url, { headers: { 'Accept': 'text/html' }, cache: 'no-store', credentials: 'same-origin' });
             if (resp.redirected) { window.location.href = resp.url; return; }
-            if (resp.status === 401 || resp.status === 403) { window.location.href = '/login'; return; }
+            if (resp.status === 401 || resp.status === 403) { window.location.href = (window.APP_BASE || '') + '/login'; return; }
             if (!resp.ok) return;
             const html = await resp.text();
             if (isFullDocument(html)) {
@@ -388,9 +388,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // --- Auto refresh charts data without page reload ---
         async function refreshCharts(){
             try{
-                const resp = await fetch('/dashboard/charts.json', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+                const resp = await fetch((window.APP_BASE || '') + '/dashboard/charts.json', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
                 if (resp.redirected) { window.location.href = resp.url; return; }
-                if (resp.status === 401 || resp.status === 403) { window.location.href = '/login'; return; }
+                if (resp.status === 401 || resp.status === 403) { window.location.href = (window.APP_BASE || '') + '/login'; return; }
                 if (!resp.ok) return;
                 const fresh = await resp.json();
                 if (!fresh) return;
@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 try{
                     const resp = await fetch(url, { headers: { 'Accept': 'text/html' }, cache: 'no-store', credentials: 'same-origin' });
                     if (resp.redirected) { window.location.href = resp.url; return; }
-                    if (resp.status === 401 || resp.status === 403) { window.location.href = '/login'; return; }
+                    if (resp.status === 401 || resp.status === 403) { window.location.href = (window.APP_BASE || '') + '/login'; return; }
                     if (!resp.ok) return;
                     const html = await resp.text();
                     if (isFullDocument(html)) {
