@@ -1,0 +1,815 @@
+/* =========================================================
+   theme-pixel.css — NES/8-bit редизайн панели ShopBot
+   Палитра: NES (белый/чёрный + красный/синий/жёлтый)
+   Шрифты:  VT323 (body) + Pixelify Sans (заголовки/кнопки)
+   Подключать ПОСЛЕ style.css. Полностью обратим.
+   ========================================================= */
+
+/* ---------- 1. Палитра NES ---------- */
+:root{
+  /* NES-цвета */
+  --nes-red:    #ae3ec9;
+  --nes-blue:   #0057b8;
+  --nes-yellow: #ffcc00;
+  --nes-green:  #00a651;
+  --nes-black:  #000000;
+  --nes-white:  #ffffff;
+
+  /* брендовые переменные проекта (перебиваем) */
+  --primary-color: var(--nes-red);
+  --success-color: var(--nes-green);
+  --danger-color:  var(--nes-red);
+  --warning-color: var(--nes-yellow);
+
+  --ui-radius: 0;                     /* пиксель — никаких скруглений */
+  --font-body: 'VT323', 'Courier New', monospace;
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+
+  --tblr-primary: var(--primary-color);
+  --bs-primary:   var(--primary-color);
+  --bs-primary-rgb: 228,0,43;
+}
+
+/* ---------- 2. Тёмная тема («NES night») ---------- */
+[data-bs-theme='dark']{
+  --bg-page:    #0a0a0a;
+  --bg-surface: #141414;
+  --bg-card:    #1a1a1a;
+  --text-primary: #f0f0f0;
+  --text-muted:   #8a8a8a;
+  --border-color: #2a2a2a;
+  --pixel-shadow: #000000;
+  --pixel-accent: var(--nes-yellow);
+  --accent-1: color-mix(in oklab, var(--nes-red) 22%, transparent);
+  --accent-2: color-mix(in oklab, var(--nes-blue) 18%, transparent);
+  --accent-3: color-mix(in oklab, var(--nes-yellow) 18%, transparent);
+}
+
+/* ---------- 3. Светлая тема («NES cartridge») ---------- */
+[data-bs-theme='light']{
+  --bg-page:    #f5f5f5;
+  --bg-surface: #ffffff;
+  --bg-card:    #ffffff;
+  --text-primary: #0a0a0a;
+  --text-muted:   #5a5a5a;
+  --border-color: #0a0a0a;             /* жёсткая чёрная рамка */
+  --pixel-shadow: #0a0a0a;
+  --pixel-accent: var(--nes-red);
+  --accent-1: color-mix(in oklab, var(--nes-red) 14%, transparent);
+  --accent-2: color-mix(in oklab, var(--nes-blue) 12%, transparent);
+  --accent-3: color-mix(in oklab, var(--nes-yellow) 18%, transparent);
+}
+
+/* ---------- 4. Типографика ---------- */
+body{
+  font-family: var(--font-body);
+  font-size: 19px;                     /* VT323 любит крупнее */
+  line-height: 1.35;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: none;        /* пиксельно */
+  font-smooth: never;
+}
+
+h1, h2, h3, h4, h5, h6,
+.page-title, .card-title,
+.btn, .nav-link,
+.brand-link span,
+.table thead th,
+.form-label,
+label{
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+h1, .page-title{ font-size: 22px; text-transform: uppercase; }
+h2{ font-size: 20px; text-transform: uppercase; }
+h3, .card-title{ font-size: 16px; text-transform: uppercase; }
+
+/* мигающий курсор после заголовка страницы */
+.page-title::after{
+  content: "_";
+  color: var(--pixel-accent);
+  animation: pixel-blink 1s steps(1) infinite;
+  margin-left: 2px;
+}
+@keyframes pixel-blink{ 50%{ opacity: 0; } }
+
+/* ---------- 5. Радиусы — всё в ноль ---------- */
+*,
+.card, .btn, .form-control, .form-select, .badge,
+.nav-link, .input-group-text, .toast,
+.soft-select-toggle, .soft-select-menu,
+.modal-content, .dropdown-menu, .alert{
+  border-radius: 0 !important;
+}
+
+/* ---------- 6. Карточки — NES-«окно» ---------- */
+.card{
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+  transition: none;
+  position: relative;
+}
+.card:hover{
+  box-shadow: 4px 4px 0 var(--pixel-shadow);   /* без «прыжков» */
+  border-color: var(--border-color);
+}
+.card-header{
+  background: var(--bg-surface);
+  border-bottom: 2px solid var(--border-color);
+  padding: 10px 14px;
+}
+.card-body{ padding: 14px; }
+
+/* акцентная полоска сверху карточки */
+.card::before{
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pixel-accent) 0 8px,
+    transparent 8px 16px
+  );
+  opacity: .85;
+}
+
+/* ---------- 7. Кнопки — «нажимаются» ---------- */
+.btn{
+  border: 2px solid var(--pixel-shadow);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  transition: none;
+  text-transform: uppercase;
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  padding: 6px 14px;
+  position: relative;
+  top: 0; left: 0;
+}
+.btn:hover{
+  filter: brightness(1.08);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  top: 0; left: 0;
+}
+.btn:active{
+  top: 3px; left: 3px;
+  box-shadow: 0 0 0 var(--pixel-shadow);
+}
+.btn:disabled{
+  opacity: .55;
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.btn-primary{
+  background: var(--nes-red);
+  color: #fff;
+  border-color: var(--pixel-shadow);
+}
+.btn-success{
+  background: var(--nes-green);
+  color: #fff;
+  border-color: var(--pixel-shadow);
+}
+.btn-danger{
+  background: var(--nes-red);
+  color: #fff;
+  border-color: var(--pixel-shadow);
+}
+.btn-warning{
+  background: var(--nes-yellow);
+  color: #000;
+  border-color: var(--pixel-shadow);
+}
+.btn-outline-primary{
+  background: transparent;
+  color: var(--nes-red);
+  border-color: var(--nes-red);
+  box-shadow: 3px 3px 0 var(--nes-red);
+}
+.btn-outline-secondary{
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.btn-glass{
+  background: var(--bg-surface);
+  backdrop-filter: none;
+}
+.btn-xs{
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+/* ---------- 8. Навигация (шапка) ---------- */
+.main-header{
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  backdrop-filter: none;
+}
+.brand-link{
+  color: var(--text-primary);
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-link img{
+  height: 30px;
+  image-rendering: pixelated;          /* логотип тоже «пиксельный» */
+  border: 2px solid var(--border-color);
+  padding: 1px;
+}
+#brand-title{
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.nav-link{
+  color: var(--text-primary);
+  border: 2px solid transparent;
+  padding: 5px 10px;
+  margin: 2px;
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  transition: none;
+}
+.nav-link:hover{
+  background: var(--bg-surface);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+.nav-link.active{
+  background: var(--pixel-accent);
+  color: #000;
+  border-color: var(--pixel-shadow);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
+}
+[data-bs-theme='light'] .nav-link.active{ color: #fff; background: var(--nes-red); }
+
+/* статус-дот */
+.status-dot{
+  width: 10px; height: 10px;
+  border-radius: 0 !important;
+  border: 1px solid var(--border-color);
+  display: inline-block;
+}
+.status-dot.bg-green{ background: var(--nes-green); }
+
+/* ---------- 9. Формы ---------- */
+.form-label{
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.form-control, .form-select{
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--border-color);
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  transition: none;
+}
+.form-control:focus, .form-select:focus{
+  outline: none;
+  border-color: var(--pixel-accent);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.input-group-text{
+  background: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  color: var(--text-muted);
+  font-family: var(--font-pixel);
+}
+
+/* ---------- 10. Таблицы — терминальный вид ---------- */
+.table{
+  font-family: var(--font-body);
+  font-size: 18px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table thead th{
+  background: var(--bg-surface);
+  color: var(--pixel-accent);
+  border-bottom: 2px solid var(--pixel-accent);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 8px 10px;
+}
+[data-bs-theme='light'] .table thead th{ color: var(--nes-red); border-bottom-color: var(--nes-red); }
+.table tbody td{
+  border-bottom: 1px dashed var(--border-color);
+  padding: 6px 10px;
+}
+.table tbody tr:hover{
+  background: var(--bg-surface);
+}
+
+/* ---------- 11. Бейджи ---------- */
+.badge{
+  border: 2px solid var(--border-color);
+  padding: 3px 8px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.bg-green-lt{ background: color-mix(in oklab, var(--nes-green) 18%, transparent) !important; color: var(--nes-green) !important; border-color: var(--nes-green) !important; }
+.bg-red-lt{ background: color-mix(in oklab, var(--nes-red) 18%, transparent) !important; color: var(--nes-red) !important; border-color: var(--nes-red) !important; }
+.bg-yellow-lt{ background: color-mix(in oklab, var(--nes-yellow) 22%, transparent) !important; color: var(--nes-yellow) !important; border-color: var(--nes-yellow) !important; }
+.bg-blue-lt{ background: color-mix(in oklab, var(--nes-blue) 18%, transparent) !important; color: var(--nes-blue) !important; border-color: var(--nes-blue) !important; }
+
+/* ---------- 12. KPI-карточки на дашборде ---------- */
+#dash-stats .card{
+  border-left: 6px solid var(--pixel-accent);
+}
+#dash-stats .card .h1,
+#dash-stats .card .h2,
+#dash-stats .card .h3,
+#dash-stats .card strong{
+  font-family: var(--font-pixel);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+#dash-stats .card .h1{ font-size: 28px; }
+#dash-stats .card .h2{ font-size: 24px; }
+
+/* ---------- 13. Soft-select (кастомный селект в dashboard) ---------- */
+.soft-select-toggle{
+  background: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 18px;
+  padding: 6px 10px;
+}
+.soft-select-menu{
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+.soft-select-menu .soft-select-option:hover{
+  background: var(--pixel-accent);
+  color: #000;
+}
+
+/* ---------- 14. Пиксельный фон (глубокий космос) ---------- */
+body{
+  background-color: var(--bg-page) !important;
+  /* Очень тонкая, почти незаметная сетка */
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+}
+
+/* Для светлой темы сетка чуть темнее */
+[data-bs-theme='light'] body {
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+}
+
+/* ---------- 15. Изображения — пиксельные ---------- */
+img{ image-rendering: pixelated; }
+canvas{ image-rendering: pixelated; }
+
+/* ---------- 16. Мобильный бургер ---------- */
+.burger-menu{
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+}
+.burger-menu a{
+  color: var(--text-primary);
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+/* ---------- 17. Тосты / алерты ---------- */
+.toast{
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+
+/* ---------- 18. Скроллбар — пиксельный ---------- */
+::-webkit-scrollbar{ width: 14px; height: 14px; }
+::-webkit-scrollbar-track{ background: var(--bg-surface); }
+::-webkit-scrollbar-thumb{
+  background: var(--border-color);
+  border: 2px solid var(--bg-surface);
+}
+::-webkit-scrollbar-thumb:hover{ background: var(--pixel-accent); }
+
+/* ---------- 19. Отключаем мягкие тени Tabler ---------- */
+.shadow, .shadow-sm, .shadow-lg{ box-shadow: 4px 4px 0 var(--pixel-shadow) !important; }
+.btn-group > .btn{ box-shadow: none; }
+
+/* =========================================================
+   МЕГА-ФИКС: Кнопки в таблице пользователей
+   ========================================================= */
+
+/* 1. Находим последнюю колонку (Действия) и делаем её флекс-контейнером */
+.table td:last-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    border: none !important;
+}
+
+/* 2. Убираем отступы у форм и дивов внутри ячейки, чтобы они не ломали строку */
+.table td:last-child form,
+.table td:last-child div {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+}
+
+/* 3. Делаем кнопки МАЛЕНЬКИМИ */
+.table td:last-child .btn {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    box-shadow: 2px 2px 0 var(--pixel-shadow) !important;
+    margin: 0 !important;
+    border-width: 1px !important;
+    white-space: nowrap !important;
+}
+
+/* 4. Чтобы таблица не ломала сетку из-за широкой колонки действий */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* =========================================================
+   ФИКС ЧИТАЕМОСТИ: VT323 (текст) + Press Start 2P (акценты)
+   ========================================================= */
+
+/* Основной текст: VT323 любит крупный размер */
+body, .table td, .form-control, .form-select, p, span, label {
+    font-family: var(--font-body) !important;
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* Заголовки: Press Start 2P, но маленькие, чтобы влезали */
+h1, .page-title {
+    font-family: var(--font-pixel) !important;
+    font-size: 16px !important; 
+    line-height: 1.4 !important;
+    text-transform: uppercase;
+}
+h2 { font-size: 14px !important; }
+h3, .card-title { font-size: 12px !important; }
+
+/* Кнопки: Press Start 2P, аккуратные */
+.btn, .nav-link {
+    font-family: var(--font-pixel) !important;
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    padding: 6px 10px !important;
+}
+
+/* Цифры KPI: крупные и чёткие */
+#dash-stats .card .h1, 
+#dash-stats .card .h2, 
+#dash-stats .card strong {
+    font-family: var(--font-pixel) !important;
+    font-size: 22px !important;
+}
+
+/* Заголовки таблиц */
+.table thead th {
+    font-family: var(--font-pixel) !important;
+    font-size: 9px !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* =========================================================
+   ЭКРАН ВХОДА (ЧИСТЫЙ ТЕРМИНАЛ) — FINAL
+   ========================================================= */
+
+/* ---------- ФОН ---------- */
+body.login-page {
+    background: #050508 !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+body.login-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(174, 62, 201, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(174, 62, 201, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    z-index: 1;
+}
+
+body.login-page canvas#scene {
+    opacity: 0.2 !important;
+    filter: hue-rotate(60deg) saturate(1.4) drop-shadow(0 0 20px #ae3ec9) !important;
+    z-index: 0;
+}
+
+/* ---------- КАРТОЧКА ---------- */
+body.login-page .login-container {
+    position: relative !important;
+    z-index: 10 !important;
+    background: #0a0a12 !important;
+    border: 3px solid #ae3ec9 !important;
+    box-shadow:
+        0 0 0 1px rgba(174, 62, 201, 0.3),
+        8px 8px 0 rgba(174, 62, 201, 0.35),
+        0 0 40px rgba(174, 62, 201, 0.25) !important;
+    border-radius: 0 !important;
+    padding: 40px 32px !important;
+    width: 100% !important;
+    max-width: 400px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* ---------- ЗАГОЛОВОК ---------- */
+body.login-page h1 {
+    font-family: var(--font-pixel) !important;
+    color: #ae3ec9 !important;
+    text-transform: uppercase;
+    text-align: center;
+    font-size: 18px !important;
+    margin: 0 0 28px 0 !important;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px rgba(174, 62, 201, 0.8);
+}
+body.login-page h1::after {
+    content: "_";
+    animation: blink 1s steps(1) infinite;
+    margin-left: 4px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- ФОРМА ---------- */
+body.login-page form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+body.login-page .form-group {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    margin: 0 !important;
+    position: relative !important;
+}
+
+/* ---------- ЛЕЙБЛЫ ---------- */
+body.login-page .form-group label {
+    color: #ae3ec9 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 10px !important;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px !important;
+    opacity: 0.85;
+}
+
+/* ---------- ПОЛЯ ВВОДА ---------- */
+body.login-page input[type="text"],
+body.login-page input[type="password"] {
+    background: #050508 !important;
+    border: 2px solid #1a1a2e !important;
+    color: #fff !important;
+    font-family: var(--font-body) !important;
+    font-size: 18px !important;
+    padding: 12px 14px !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+body.login-page input:focus {
+    border-color: #ae3ec9 !important;
+    box-shadow: 0 0 12px rgba(174, 62, 201, 0.3) !important;
+}
+
+body.login-page .password-wrapper input {
+    padding-right: 46px !important;
+}
+
+/* ---------- ИКОНКА «ГЛАЗ» ---------- */
+body.login-page .toggle-password {
+    position: absolute !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    transform: none !important;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    color: #ae3ec9 !important;
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer;
+    opacity: 0.7;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 3 !important;
+}
+body.login-page .toggle-password:hover { opacity: 1; }
+
+/* =========================================================
+   ЧЕКБОКС «ЗАПОМНИТЬ МЕНЯ» — ПРИЖАТ ВЛЕВО
+   ========================================================= */
+
+/* Контейнер чекбокса: строго по левому краю */
+body.login-page form > .form-group:has(input[type="checkbox"]) {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+/* Лейбл внутри — компактный, слева */
+body.login-page form > .form-group:has(input[type="checkbox"]) > label {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    cursor: pointer;
+}
+
+/* Сам чекбокс */
+body.login-page input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 2px solid #ae3ec9;
+    background: #050508;
+    cursor: pointer;
+    border-radius: 0;
+    flex-shrink: 0;
+    margin: 0 !important;
+    vertical-align: middle;
+    position: relative;
+}
+body.login-page input[type="checkbox"]:checked {
+    background: #ae3ec9;
+    box-shadow: 0 0 10px rgba(174, 62, 201, 0.6);
+}
+body.login-page input[type="checkbox"]:checked::after {
+    content: "✕";
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Текст «Запомнить меня» */
+body.login-page form > .form-group:has(input[type="checkbox"]) span {
+    color: #c0c0d0 !important;
+    font-family: var(--font-body) !important;
+    font-size: 16px !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    margin: 0 !important;
+}
+
+/* ---------- КНОПКА «ВОЙТИ» ---------- */
+body.login-page .button-primary {
+    background: #ae3ec9 !important;
+    color: #000 !important;
+    font-family: var(--font-pixel) !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    border: 2px solid #000 !important;
+    box-shadow: 5px 5px 0 #000, 5px 5px 0 1px #ae3ec9 !important;
+    padding: 14px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    transition: none;
+    cursor: pointer;
+    box-sizing: border-box !important;
+    display: block !important;
+}
+body.login-page .button-primary:hover {
+    background: #c855e0 !important;
+    box-shadow: 5px 5px 0 #000, 5px 5px 0 1px #fff !important;
+}
+body.login-page .button-primary:active {
+    transform: translate(5px, 5px);
+    box-shadow: 0 0 0 #000, 0 0 0 1px #ae3ec9 !important;
+}
+
+/* ---------- МОБИЛЬНАЯ АДАПТАЦИЯ ---------- */
+@media (max-width: 480px) {
+    body.login-page .login-container {
+        padding: 28px 20px !important;
+        margin: 0 16px !important;
+    }
+    body.login-page h1 { font-size: 15px !important; letter-spacing: 2px; }
+}
+
+/* =========================================================
+   УЛУЧШЕНИЕ БРЕНДА В ШАПКЕ (ЛОГОТИП + НАЗВАНИЕ)
+   ========================================================= */
+
+.main-header .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.main-header .brand-link img {
+    width: 42px !important;
+    height: 42px !important;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: 2px solid var(--border-color);
+    box-shadow: 2px 2px 0 var(--pixel-shadow);
+    padding: 2px;
+    background: var(--bg-surface);
+}
+
+.main-header #brand-title {
+    font-family: var(--font-pixel) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 var(--pixel-shadow);
+    margin: 0 !important;
+}
+
+.main-header #brand-edit {
+    width: 28px !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    background: var(--bg-surface) !important;
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 2px 2px 0 var(--pixel-shadow) !important;
+    border-radius: 0 !important;
+    font-size: 14px !important;
+    transition: none !important;
+    cursor: pointer;
+}
+
+.main-header #brand-edit:hover {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.main-header #brand-edit:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--pixel-shadow) !important;
+}

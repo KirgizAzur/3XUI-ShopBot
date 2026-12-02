@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+
+recursive-include src/shop_bot/images *
+recursive-include src/shop_bot/webhook_server/templates *
+recursive-include src/shop_bot/webhook_server/static *

@@ -1,0 +1,52 @@
+[project]
+name = "shopbot"
+version = "1.5.0"
+description = "Бот для автоматической продажи VLESS VPN"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "aiogram==3.21.0",
+    "flask==3.1.1",
+    "flask-wtf==1.2.1",
+    "py3xui==0.4.0",
+    "pyotp==2.9.0",
+    "python-dotenv==1.1.1",
+    "qrcode[pil]==8.2",
+    "yookassa==3.5.0",
+    "aiosend==2.1.2",
+    "aiohttp>=3.9.5,<4",
+    "aiohttp-sse-client==0.2.1",
+    "pytonconnect==0.3.2",
+    "paramiko==3.5.0",
+    "cryptography>=41",
+    "psutil>=5.9.8,<8",
+    "colorama==0.4.6",
+    "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pip-tools",
+    "pylint",
+    "black",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"shop_bot" = ["images/*"]
+"shop_bot.webhook_server" = [
+    "templates/*.html",
+    "templates/partials/*.html",
+    "static/css/*",
+    "static/js/*",
+    "static/img/*",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"

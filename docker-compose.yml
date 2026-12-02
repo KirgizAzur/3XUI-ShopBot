@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  shopbot:
+    build: .
+    image: shopbot:local
+    container_name: shopbot
+    restart: unless-stopped
+    environment:
+      SHOPBOT_SECRET_KEY: ${SHOPBOT_SECRET_KEY:-}
+      SHOPBOT_ROOT: /app/project
+      SHOPBOT_DB_PATH: /app/project/users.db
+      SHOPBOT_BACKUPS_DIR: /app/project/backups
+      SHOPBOT_BIND_HOST: 0.0.0.0
+      SHOPBOT_PANEL_PORT: "1488"
+      SHOPBOT_AUTOSTART_BOT: ${SHOPBOT_AUTOSTART_BOT:-false}
+      SHOPBOT_BEHIND_PROXY: "true"
+    ports:
+      # Наружу публикует Nginx; напрямую — только localhost.
+      - "${SHOPBOT_PUBLISH_HOST:-127.0.0.1}:${SHOPBOT_PUBLISH_PORT:-1488}:1488"
+    volumes:
+      - .:/app/project
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import socket; s=socket.create_connection(('127.0.0.1',1488), timeout=3); s.close()\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

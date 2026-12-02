@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+{% block title %}Мониторинг ресурсов{% endblock %}
+{% block content %}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col">
+      <h2 class="page-title">📊 Мониторинг системы</h2>
+      <div class="text-secondary">Локальная панель и серверы 3x-ui в реальном времени</div>
+    </div>
+    <div class="col-auto">
+      <button type="button" class="btn btn-outline-primary btn-sm" id="refresh-all">
+        <i class="ti ti-refresh me-1"></i> Обновить
+      </button>
+    </div>
+  </div>
+  <div class="hr-text"></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon mb-2"><i class="ti ti-cpu text-primary"></i></div>
+        <div class="stat-value" id="cpu-stat">—</div>
+        <div class="stat-label">Процессор</div>
+        <div class="stat-trend" id="cpu-trend">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon mb-2"><i class="ti ti-memory text-success"></i></div>
+        <div class="stat-value" id="memory-stat">—</div>
+        <div class="stat-label">Память</div>
+        <div class="stat-trend" id="memory-trend">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon mb-2"><i class="ti ti-database text-warning"></i></div>
+        <div class="stat-value" id="disk-stat">—</div>
+        <div class="stat-label">Диск</div>
+        <div class="stat-trend" id="disk-trend">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body text-center">
+        <div class="stat-icon mb-2"><i class="ti ti-network text-info"></i></div>
+        <div class="stat-value" id="network-stat">—</div>
+        <div class="stat-label">Сеть</div>
+        <div class="stat-trend" id="network-trend">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+          <i class="ti ti-chart-line text-primary me-2"></i>
+          График производительности
+        </h3>
+        <div class="btn-group btn-group-sm" role="group">
+          <input type="radio" class="btn-check" name="chart-period" id="period-1h" value="1" checked>
+          <label class="btn btn-outline-primary" for="period-1h">1ч</label>
+          <input type="radio" class="btn-check" name="chart-period" id="period-6h" value="6">
+          <label class="btn btn-outline-primary" for="period-6h">6ч</label>
+          <input type="radio" class="btn-check" name="chart-period" id="period-24h" value="24">
+          <label class="btn btn-outline-primary" for="period-24h">24ч</label>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="height:320px">
+          <canvas id="main-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+          <i class="ti ti-server-2 text-success me-2"></i>
+          Локальная панель
+        </h3>
+        <span class="text-secondary small" id="local-updated"></span>
+      </div>
+      <div class="card-body">
+        <div id="local-metrics" class="monitor-details text-secondary">Загрузка…</div>
+        <div class="mt-3" style="height:150px">
+          <canvas id="local-mini-chart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+          <i class="ti ti-server text-info me-2"></i>
+          Серверы 3x-ui
+          <span class="badge bg-primary ms-2" id="hosts-count">{{ hosts|length }}</span>
+        </h3>
+        <div class="d-flex align-items-center gap-2">
+          <span class="text-secondary small d-none d-md-inline">↻ у сервера — опрос по SSH</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="refresh-hosts">
+            <i class="ti ti-refresh me-1"></i> Обновить список
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="hosts-list">
+          <div class="text-secondary">Загрузка…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .monitor-details .ml-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(255, 255, 255, .07);
+    font-size: .9rem;
+  }
+  .monitor-details .ml-row:last-child { border-bottom: 0; }
+  .monitor-details .ml-bar { height: 6px; margin: 4px 0 8px; }
+  .monitor-host-card {
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, .015);
+  }
+  .monitor-host-card:last-child { margin-bottom: 0; }
+  .monitor-host-metric .ml-label {
+    color: var(--text-muted, #8a8a8a);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .monitor-host-metric .ml-value { font-weight: 700; }
+  .stat-card .stat-icon .ti { font-size: 1.6rem; }
+  .stat-card .stat-value { font-size: 1.5rem; }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const API = {
+    local: "{{ url_for('monitor_local_json') }}",
+    hosts: "{{ url_for('monitor_hosts_json') }}",
+    host: "{{ url_for('monitor_host_json', host_name='__HOST__') }}",
+    chart: "{{ url_for('monitor_metrics_json', scope='local', object_name='panel') }}"
+  };
+
+  const THRESHOLDS = {{ monitor_thresholds|tojson }};
+  const WARN = {
+    cpu: Number(THRESHOLDS.cpu) || 80,
+    mem: Number(THRESHOLDS.mem) || 85,
+    disk: Number(THRESHOLDS.disk) || 90
+  };
+
+  const state = {
+    local: null,
+    hosts: new Map(),
+    net: new Map(),
+    mainChart: null,
+    miniChart: null,
+    period: 1,
+    timers: []
+  };
+
+  // ---------- helpers ----------
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function toNum(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function fmtPct(value) {
+    const n = toNum(value);
+    return n === null ? "—" : n.toFixed(1) + "%";
+  }
+
+  function fmtBytes(value) {
+    const n = toNum(value);
+    if (n === null) return "—";
+    const units = ["B", "KB", "MB", "GB", "TB", "PB"];
+    let x = Math.max(0, n);
+    let i = 0;
+    while (x >= 1024 && i < units.length - 1) { x /= 1024; i++; }
+    return (i === 0 ? x.toFixed(0) : x.toFixed(1)) + " " + units[i];
+  }
+
+  function fmtSpeed(value) {
+    return fmtBytes(value) + "/с";
+  }
+
+  function fmtUptime(seconds) {
+    const s = toNum(seconds);
+    if (s === null || s < 0) return "—";
+    let rest = Math.floor(s);
+    const d = Math.floor(rest / 86400); rest %= 86400;
+    const h = Math.floor(rest / 3600); rest %= 3600;
+    const m = Math.floor(rest / 60);
+    const parts = [];
+    if (d) parts.push(d + "д");
+    if (h) parts.push(h + "ч");
+    if (m || (!d && !h)) parts.push(m + "м");
+    return parts.join(" ");
+  }
+
+  function statusClass(value, warn) {
+    const n = toNum(value);
+    if (n === null) return "text-secondary";
+    if (n >= Math.min(95, warn + 10)) return "text-danger";
+    if (n >= warn) return "text-warning";
+    return "text-success";
+  }
+
+  function barClass(value, warn) {
+    return statusClass(value, warn).replace("text-", "bg-");
+  }
+
+  function progress(value) {
+    const n = toNum(value);
+    if (n === null) return 0;
+    return Math.max(0, Math.min(100, n));
+  }
+
+  function clamp(value) {
+    return Math.max(0, Math.min(100, Number(value) || 0));
+  }
+
+  function parseUtcDate(value) {
+    if (!value) return new Date();
+    let text = String(value).trim();
+    if (!text.includes("T")) text = text.replace(" ", "T");
+    if (!/[zZ]$|[+-]\d{2}:?\d{2}$/.test(text)) text += "Z";
+    const date = new Date(text);
+    return Number.isNaN(date.getTime()) ? new Date() : date;
+  }
+
+  async function fetchJSON(url) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    });
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      throw new Error("Сессия истекла — обновите страницу и войдите снова");
+    }
+    return response.json();
+  }
+
+  function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function setHtml(id, html) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  function netSpeed(source, metrics) {
+    const now = Date.now();
+    const current = {
+      t: now,
+      sent: toNum(metrics && metrics.network_sent) || 0,
+      recv: toNum(metrics && metrics.network_recv) || 0
+    };
+    const previous = state.net.get(source);
+    state.net.set(source, current);
+    if (!previous) return { up: 0, down: 0, total: 0 };
+    const dt = (now - previous.t) / 1000;
+    if (dt <= 0) return { up: 0, down: 0, total: 0 };
+    const up = Math.max(0, (current.sent - previous.sent) / dt);
+    const down = Math.max(0, (current.recv - previous.recv) / dt);
+    return { up: up, down: down, total: up + down };
+  }
+
+  // ---------- stats / local panel ----------
+  function renderStats(metrics) {
+    const ok = metrics && metrics.ok;
+    const cpu = ok ? toNum(metrics.cpu_percent) : null;
+    const mem = ok ? toNum(metrics.mem_percent) : null;
+    const disk = ok ? toNum(metrics.disk_percent) : null;
+    const speed = ok ? netSpeed("local", metrics) : { up: 0, down: 0, total: 0 };
+
+    setHtml("cpu-stat", '<span class="' + statusClass(cpu, WARN.cpu) + '">' + fmtPct(cpu) + "</span>");
+    setHtml("memory-stat", '<span class="' + statusClass(mem, WARN.mem) + '">' + fmtPct(mem) + "</span>");
+    setHtml("disk-stat", '<span class="' + statusClass(disk, WARN.disk) + '">' + fmtPct(disk) + "</span>");
+    setHtml("network-stat", ok ? '<span class="text-info">' + fmtSpeed(speed.total) + "</span>" : '<span class="text-secondary">—</span>');
+
+    setText("cpu-trend", metrics && metrics.cpu_count ? metrics.cpu_count + " ядер" : "—");
+    setText("memory-trend", ok ? fmtBytes(metrics.mem_used) + " / " + fmtBytes(metrics.mem_total) : "—");
+    setText("disk-trend", ok ? (metrics.disk_mountpoint || "/") : "—");
+    setHtml(
+      "network-trend",
+      ok
+        ? '<span class="text-secondary">↑' + fmtSpeed(speed.up) + " ↓" + fmtSpeed(speed.down) + "</span>" +
+          '<br><span class="text-secondary">Всего: ' + fmtBytes((toNum(metrics.network_sent) || 0) + (toNum(metrics.network_recv) || 0)) + "</span>"
+        : "&nbsp;"
+    );
+  }
+
+  function metricBar(label, value, warn) {
+    const p = progress(value);
+    return (
+      '<div class="d-flex justify-content-between small"><span class="text-secondary">' + label + "</span>" +
+      '<span class="' + statusClass(value, warn) + '">' + fmtPct(value) + "</span></div>" +
+      '<div class="progress ml-bar"><div class="progress-bar ' + barClass(value, warn) + '" style="width:' + p + '%"></div></div>'
+    );
+  }
+
+  function renderLocal(metrics) {
+    const el = document.getElementById("local-metrics");
+    if (!el) return;
+
+    if (!metrics || !metrics.ok) {
+      const message = metrics && metrics.error ? metrics.error : "Не удалось получить метрики";
+      el.innerHTML = '<div class="alert alert-danger mb-0 py-2 px-3 small"><i class="ti ti-alert-triangle me-1"></i>' + escapeHtml(message) + "</div>";
+      renderStats(null);
+      updateMiniChart(null);
+      return;
+    }
+
+    state.local = metrics;
+    renderStats(metrics);
+
+    const load = metrics.loadavg
+      ? Number(metrics.loadavg["1m"] || 0).toFixed(2) + " / " + Number(metrics.loadavg["5m"] || 0).toFixed(2) + " / " + Number(metrics.loadavg["15m"] || 0).toFixed(2)
+      : "—";
+    const net = netSpeed("local-details", metrics);
+
+    el.innerHTML = [
+      '<div class="ml-row"><span class="text-secondary">Платформа</span><span>' + escapeHtml(metrics.platform || "—") + " / " + escapeHtml(metrics.hostname || "—") + "</span></div>",
+      '<div class="ml-row"><span class="text-secondary">Время работы</span><span>' + fmtUptime(metrics.uptime_seconds) + "</span></div>",
+      '<div class="ml-row"><span class="text-secondary">Load average</span><span>' + load + "</span></div>",
+      metricBar("Процессор", metrics.cpu_percent, WARN.cpu),
+      metricBar("Память", metrics.mem_percent, WARN.mem),
+      '<div class="d-flex justify-content-between small mb-2"><span class="text-secondary">' + fmtBytes(metrics.mem_used) + " / " + fmtBytes(metrics.mem_total) + "</span>" +
+        '<span class="text-secondary">' + (metrics.cpu_count || "—") + " ядер</span></div>",
+      metricBar("Диск", metrics.disk_percent, WARN.disk),
+      '<div class="ml-row"><span class="text-secondary">Сеть</span><span>↑' + fmtSpeed(net.up) + " ↓" + fmtSpeed(net.down) + "</span></div>",
+      '<div class="ml-row"><span class="text-secondary">Всего трафика</span><span>↑' + fmtBytes(metrics.network_sent) + " ↓" + fmtBytes(metrics.network_recv) + "</span></div>"
+    ].join("");
+
+    setText("local-updated", new Date().toLocaleTimeString("ru-RU"));
+    updateMiniChart(metrics);
+  }
+
+  // ---------- charts ----------
+  function createMainChart() {
+    const canvas = document.getElementById("main-chart");
+    if (!canvas || typeof Chart === "undefined") return;
+    state.mainChart = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          { label: "Процессор %", data: [], borderColor: "#ae3ec9", backgroundColor: "rgba(174, 62, 201, .12)", borderWidth: 2, tension: .3, fill: true, pointRadius: 0, pointHoverRadius: 4 },
+          { label: "Память %", data: [], borderColor: "#51cf66", backgroundColor: "rgba(81, 207, 102, .10)", borderWidth: 2, tension: .3, fill: true, pointRadius: 0, pointHoverRadius: 4 },
+          { label: "Диск %", data: [], borderColor: "#ff922b", backgroundColor: "rgba(255, 146, 43, .10)", borderWidth: 2, tension: .3, fill: true, pointRadius: 0, pointHoverRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+          legend: { position: "top", labels: { usePointStyle: true, padding: 16 } },
+          tooltip: { backgroundColor: "rgba(0,0,0,.85)", borderColor: "rgba(255,255,255,.12)", borderWidth: 1 }
+        },
+        scales: {
+          x: { grid: { color: "rgba(255,255,255,.05)" }, ticks: { color: "rgba(255,255,255,.65)", maxTicksLimit: 8, autoSkip: true } },
+          y: { min: 0, max: 100, grid: { color: "rgba(255,255,255,.05)" }, ticks: { color: "rgba(255,255,255,.65)", callback: function (v) { return v + "%"; } } }
+        }
+      }
+    });
+  }
+
+  function createMiniChart() {
+    const canvas = document.getElementById("local-mini-chart");
+    if (!canvas || typeof Chart === "undefined") return;
+    state.miniChart = new Chart(canvas, {
+      type: "doughnut",
+      data: {
+        labels: ["Процессор", "Память", "Диск"],
+        datasets: [{
+          data: [0, 0, 0],
+          backgroundColor: ["rgba(174,62,201,.8)", "rgba(81,207,102,.8)", "rgba(255,146,43,.8)"],
+          borderColor: ["#ae3ec9", "#51cf66", "#ff922b"],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        cutout: "62%",
+        plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 10, boxWidth: 8 } } }
+      }
+    });
+  }
+
+  function updateMiniChart(metrics) {
+    if (!state.miniChart) return;
+    state.miniChart.data.datasets[0].data = metrics && metrics.ok
+      ? [clamp(metrics.cpu_percent), clamp(metrics.mem_percent), clamp(metrics.disk_percent)]
+      : [0, 0, 0];
+    state.miniChart.update("none");
+  }
+
+  async function refreshCharts() {
+    if (!state.mainChart) return;
+    try {
+      const data = await fetchJSON(API.chart + "?since_hours=" + state.period + "&limit=500");
+      const items = data && data.ok && Array.isArray(data.items) ? data.items.slice() : [];
+      let labels = [];
+      let cpu = [];
+      let mem = [];
+      let disk = [];
+
+      if (items.length) {
+        labels = items.map(function (item) {
+          const date = parseUtcDate(item.created_at);
+          return date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        });
+        cpu = items.map(function (item) { return toNum(item.cpu_percent) ?? 0; });
+        mem = items.map(function (item) { return toNum(item.mem_percent) ?? 0; });
+        disk = items.map(function (item) { return toNum(item.disk_percent) ?? 0; });
+      } else if (state.local) {
+        labels = [new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })];
+        cpu = [toNum(state.local.cpu_percent) ?? 0];
+        mem = [toNum(state.local.mem_percent) ?? 0];
+        disk = [toNum(state.local.disk_percent) ?? 0];
+      } else {
+        labels = ["Нет данных"];
+        cpu = [0];
+        mem = [0];
+        disk = [0];
+      }
+
+      state.mainChart.data.labels = labels;
+      state.mainChart.data.datasets[0].data = cpu;
+      state.mainChart.data.datasets[1].data = mem;
+      state.mainChart.data.datasets[2].data = disk;
+      state.mainChart.data.datasets.forEach(function (dataset) {
+        dataset.pointRadius = labels.length <= 2 ? 3 : 0;
+      });
+      state.mainChart.update("none");
+    } catch (error) {
+      console.error("Не удалось загрузить историю метрик:", error);
+    }
+  }
+
+  // ---------- hosts ----------
+  function hostMetric(label, value, extraClass) {
+    return '<div class="col-6 col-md-3 monitor-host-metric"><div class="ml-label">' + label + "</div>" +
+      '<div class="ml-value ' + (extraClass || "") + '">' + value + "</div></div>";
+  }
+
+  function renderHosts(items) {
+    const list = document.getElementById("hosts-list");
+    if (!list) return;
+    const hosts = Array.isArray(items) ? items : [];
+    setText("hosts-count", String(hosts.length));
+
+    if (!hosts.length) {
+      list.innerHTML = '<div class="empty-state text-center py-4"><i class="ti ti-server-off text-secondary" style="font-size:2rem"></i>' +
+        '<p class="text-secondary mb-0 mt-2">Хосты не добавлены. Добавьте сервер в настройках.</p></div>';
+      return;
+    }
+
+    list.innerHTML = hosts.map(function (host) {
+      const name = host.host_name || "—";
+      const ok = !!host.ok;
+      const ssh = !!host.ssh_configured;
+      const cpu = toNum(host.cpu_percent);
+      const mem = toNum(host.mem_percent);
+      const disk = toNum(host.disk_percent);
+      const updated = host.updated_at
+        ? " · данные от " + escapeHtml(String(host.updated_at).replace("T", " ").slice(0, 16))
+        : (ok ? " · только что" : "");
+      const status = ok
+        ? '<span class="badge bg-success-lt text-success">OK</span>' +
+          (ssh ? "" : '<span class="badge bg-secondary-lt text-secondary" title="SSH не настроен — показаны последние сохранённые данные">архив</span>')
+        : '<span class="badge bg-danger-lt text-danger">Нет данных</span>';
+      const metrics = ok
+        ? '<div class="row g-2 mt-2">' +
+            hostMetric("CPU", '<span class="' + statusClass(cpu, WARN.cpu) + '">' + fmtPct(cpu) + "</span>") +
+            hostMetric("RAM", '<span class="' + statusClass(mem, WARN.mem) + '">' + fmtPct(mem) + "</span>") +
+            hostMetric("Диск", '<span class="' + statusClass(disk, WARN.disk) + '">' + fmtPct(disk) + "</span>") +
+            hostMetric("Uptime", fmtUptime(host.uptime_seconds)) +
+          "</div>" +
+          '<div class="row g-2 mt-1">' +
+            hostMetric("Память", fmtBytes(host.mem_used) + " / " + fmtBytes(host.mem_total)) +
+            hostMetric("Load avg", host.loadavg ? Number(host.loadavg["1m"] || 0).toFixed(2) + " / " + Number(host.loadavg["5m"] || 0).toFixed(2) + " / " + Number(host.loadavg["15m"] || 0).toFixed(2) : "—") +
+            hostMetric("Трафик", "↑" + fmtBytes(host.network_sent) + " ↓" + fmtBytes(host.network_recv)) +
+            hostMetric("Пакеты", host.network_packets_sent == null && host.network_packets_recv == null
+              ? "—"
+              : ((toNum(host.network_packets_sent) || 0) + (toNum(host.network_packets_recv) || 0)).toLocaleString("ru-RU")) +
+          "</div>"
+        : '<div class="alert alert-warning mb-0 mt-2 py-2 px-3 small">' + escapeHtml(host.error || "Нет данных") + "</div>";
+
+      return '<div class="monitor-host-card" data-host-row="' + escapeHtml(name) + '">' +
+        '<div class="d-flex justify-content-between align-items-start gap-2">' +
+          '<div class="text-truncate">' +
+            '<div class="fw-bold"><i class="ti ti-server-2 me-1"></i>' + escapeHtml(name) + "</div>" +
+            '<div class="text-secondary small text-truncate" style="max-width:70vw">' + escapeHtml(host.host_url || "URL не указан") + updated + "</div>" +
+          "</div>" +
+          '<div class="d-flex align-items-center gap-2 flex-shrink-0">' + status +
+            '<button type="button" class="btn btn-sm btn-outline-primary js-host-refresh" data-host="' + escapeHtml(name) + '" title="' + (ssh ? "Опросить по SSH" : "SSH не настроен — опрос недоступен") + '"' + (ssh ? "" : " disabled") + '>' +
+              '<i class="ti ti-refresh"></i></button>' +
+          "</div>" +
+        "</div>" + metrics + "</div>";
+    }).join("");
+  }
+
+  async function loadHosts() {
+    try {
+      const data = await fetchJSON(API.hosts);
+      const items = data && data.ok ? data.items : [];
+      state.hosts.clear();
+      items.forEach(function (item) { state.hosts.set(item.host_name, item); });
+      renderHosts(items);
+    } catch (error) {
+      const list = document.getElementById("hosts-list");
+      if (list) list.innerHTML = '<div class="alert alert-danger mb-0"><i class="ti ti-alert-triangle me-1"></i>' + escapeHtml(error.message) + "</div>";
+    }
+  }
+
+  async function refreshHost(name, button) {
+    if (!name) return;
+    const original = button ? button.innerHTML : "";
+    if (button) {
+      button.disabled = true;
+      button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    }
+    try {
+      const data = await fetchJSON(API.host.replace("__HOST__", encodeURIComponent(name)));
+      const item = Object.assign({}, state.hosts.get(name) || {}, data, { host_name: name });
+      state.hosts.set(name, item);
+      renderHosts(Array.from(state.hosts.values()));
+    } catch (error) {
+      const item = Object.assign({}, state.hosts.get(name) || {}, { ok: false, error: error.message, host_name: name });
+      state.hosts.set(name, item);
+      renderHosts(Array.from(state.hosts.values()));
+    }
+  }
+
+  // ---------- refresh ----------
+  async function refreshLocal() {
+    try {
+      const metrics = await fetchJSON(API.local);
+      renderLocal(metrics);
+    } catch (error) {
+      renderLocal({ ok: false, error: error.message });
+    }
+  }
+
+  async function refreshAll() {
+    const button = document.getElementById("refresh-all");
+    if (button) button.disabled = true;
+    try {
+      await refreshLocal();
+      await loadHosts();
+      await refreshCharts();
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  function bindEvents() {
+    const refreshAllButton = document.getElementById("refresh-all");
+    if (refreshAllButton) refreshAllButton.addEventListener("click", refreshAll);
+
+    const refreshHostsButton = document.getElementById("refresh-hosts");
+    if (refreshHostsButton) refreshHostsButton.addEventListener("click", loadHosts);
+
+    const hostsList = document.getElementById("hosts-list");
+    if (hostsList) {
+      hostsList.addEventListener("click", function (event) {
+        const button = event.target.closest(".js-host-refresh");
+        if (!button) return;
+        refreshHost(button.getAttribute("data-host"), button);
+      });
+    }
+
+    document.querySelectorAll('input[name="chart-period"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (!radio.checked) return;
+        state.period = Number(radio.value) || 1;
+        refreshCharts();
+      });
+    });
+  }
+
+  function startTimers() {
+    state.timers.push(setInterval(refreshLocal, 15000));
+    state.timers.push(setInterval(loadHosts, 60000));
+    state.timers.push(setInterval(refreshCharts, 60000));
+  }
+
+  async function init() {
+    createMainChart();
+    createMiniChart();
+    bindEvents();
+    await refreshAll();
+    startTimers();
+  }
+
+  window.addEventListener("beforeunload", function () {
+    state.timers.forEach(function (timer) { clearInterval(timer); });
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+{% endblock %}
