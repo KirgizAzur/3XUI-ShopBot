@@ -2223,7 +2223,7 @@ html[data-bs-theme='light'] .toast.text-bg-warning {
 }
 
 /* ===== Header: не обрезаем управление на ноутбуках ===== */
-@media (max-width: 1500px) {
+@media (max-width: 1700px) {
     .main-header {
         flex-wrap: wrap;
         row-gap: 8px;
