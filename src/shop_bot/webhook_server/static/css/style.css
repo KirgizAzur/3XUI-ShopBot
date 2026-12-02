@@ -2201,3 +2201,47 @@ body.login-page {
     margin: 0 auto 14px auto;
     box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
 }
+
+
+/* ===== Light theme fixes (2026) ===== */
+/* Seamless input-group had a hardcoded dark background */
+html[data-bs-theme='light'] .input-group.seamless > .btn,
+html[data-bs-theme='light'] .input-group.seamless > .form-control,
+html[data-bs-theme='light'] .input-group.seamless > .form-select {
+    background: #ffffff !important;
+    border-color: rgba(0, 0, 0, 0.16) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Toasts keep readable text on light background */
+html[data-bs-theme='light'] .toast.text-bg-success,
+html[data-bs-theme='light'] .toast.text-bg-danger,
+html[data-bs-theme='light'] .toast.text-bg-warning {
+    background: #ffffff !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* ===== Header: не обрезаем управление на ноутбуках ===== */
+@media (max-width: 1500px) {
+    .main-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+    .navigation {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .header-controls {
+        margin-left: auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .brand {
+        flex: 0 0 auto;
+    }
+}
