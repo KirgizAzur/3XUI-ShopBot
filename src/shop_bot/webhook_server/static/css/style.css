@@ -1120,7 +1120,7 @@ body.login-page {
 }
 
 .status-stopped {
-	color: #adb5bd;
+	color: var(--text-muted);
 }
 
 /* Indicators (global) */
@@ -2244,4 +2244,15 @@ html[data-bs-theme='light'] .toast.text-bg-warning {
     .brand {
         flex: 0 0 auto;
     }
+}
+
+
+/* Readable disabled buttons (не теряем текст в светлой теме) */
+.btn:disabled,
+.btn.disabled {
+    opacity: .8 !important;
+    color: var(--text-primary) !important;
+    background: color-mix(in oklab, var(--bg-surface) 82%, var(--border-color)) !important;
+    border-color: var(--border-color) !important;
+    box-shadow: 3px 3px 0 var(--pixel-shadow);
 }
