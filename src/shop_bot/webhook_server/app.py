@@ -120,6 +120,17 @@ def create_webhook_app(bot_controller_instance):
         template_folder='templates',
         static_folder='static'
     )
+
+    # Учитываем X-Forwarded-* от Nginx: схему, хост, IP и префикс подпути.
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    flask_app.wsgi_app = ProxyFix(
+        flask_app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1
+    )
+
+    from shop_bot.runtime_config import BASE_PATH as _base_path
+    if _base_path:
+        flask_app.config['APPLICATION_ROOT'] = _base_path
+        flask_app.config['SESSION_COOKIE_PATH'] = _base_path
     
     # SECRET_KEY из окружения или сгенерированный на лету (без хардкода)
     flask_app.config['SECRET_KEY'] = os.getenv('SHOPBOT_SECRET_KEY') or secrets.token_hex(32)

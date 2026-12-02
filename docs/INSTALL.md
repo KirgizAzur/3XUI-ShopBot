@@ -140,6 +140,31 @@ sudo bash install.sh \
 
 ---
 
+## 6a. Панель на подпути (`/shop`)
+
+Если панель должна открываться по `https://<домен>/shop/`, а не в корне:
+
+1. В `.env` добавьте `SHOPBOT_BASE_PATH=/shop`.
+2. В конфиге Nginx используйте location со срезанием префикса:
+
+```nginx
+location /shop/ {
+    proxy_pass http://127.0.0.1:1488/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Prefix /shop;
+}
+```
+
+3. Перезапустите приложение.
+
+Приложение читает `X-Forwarded-Prefix` (через `ProxyFix`) и генерирует ссылки,
+статику и редиректы уже с префиксом `/shop`.
+
+---
+
 ## 7. Переменные окружения
 
 Файл `.env` лежит в каталоге установки. Приложение читает его само, systemd

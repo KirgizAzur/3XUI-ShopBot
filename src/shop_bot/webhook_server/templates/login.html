@@ -20,6 +20,7 @@
 	<body class="login-page">
 		<canvas id="scene" draggable="false"></canvas>
 		<div class="login-container">
+			<img class="login-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="ShopBot" width="72" height="72" />
 			<h1>Вход в панель</h1>
 
 			{% with messages = get_flashed_messages(with_categories=true) %} {% if

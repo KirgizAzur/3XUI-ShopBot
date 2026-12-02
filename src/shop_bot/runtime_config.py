@@ -65,6 +65,14 @@ AUTOSTART_BOT = _env_bool("SHOPBOT_AUTOSTART_BOT", False)
 # Приложение за reverse-proxy (Nginx). Используется для корректных ссылок.
 BEHIND_PROXY = _env_bool("SHOPBOT_BEHIND_PROXY", True)
 
+# Подпуть, на котором опубликована панель (например "/shop").
+# Nginx должен срезать префикс и передавать X-Forwarded-Prefix,
+# тогда ссылки и статика будут генерироваться с префиксом.
+BASE_PATH = (os.getenv("SHOPBOT_BASE_PATH", "") or "").strip()
+if BASE_PATH and not BASE_PATH.startswith("/"):
+    BASE_PATH = "/" + BASE_PATH
+BASE_PATH = BASE_PATH.rstrip("/")
+
 
 def ssl_context() -> tuple[str, str] | None:
     """Вернуть кортеж (cert, key) для Flask или ``None`` для HTTP."""

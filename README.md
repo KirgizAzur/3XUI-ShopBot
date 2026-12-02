@@ -272,8 +272,37 @@ cd /opt/shopbot && docker compose logs -f   # docker
 | `SHOPBOT_PANEL_PORT` | порт панели |
 | `SHOPBOT_AUTOSTART_BOT` | автозапуск Telegram-бота |
 | `SHOPBOT_SSL_CERT` / `SHOPBOT_SSL_KEY` | прямой TLS без Nginx |
+| `SHOPBOT_BASE_PATH` | подпуть панели, например `/shop` (по умолчанию корень) |
 
 Полное описание — в [docs/INSTALL.md](docs/INSTALL.md).
+
+### Панель на подпути (`/shop`)
+
+По умолчанию панель публикуется в корне домена (`https://example.com/login`).
+Если домен занят другими сервисами и панель нужна по адресу
+`https://example.com/shop/`, задайте:
+
+```bash
+# .env
+SHOPBOT_BASE_PATH=/shop
+```
+
+И настройте Nginx так, чтобы он **срезал** префикс и передавал его приложению:
+
+```nginx
+location /shop/ {
+    proxy_pass http://127.0.0.1:1488/;          # слэш в конце обязателен
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Prefix /shop;  # приложение само добавит /shop к ссылкам
+}
+```
+
+После изменения `.env` перезапустите сервис (`systemctl restart shopbot` или
+`docker compose restart`). Ссылки, статика и cookie сессии будут формироваться
+с префиксом `/shop`.
 
 ---
 
