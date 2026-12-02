@@ -239,6 +239,7 @@ def initialize_db():
                 "btn_extend_key": "➕ Продлить этот ключ",
                 "btn_show_qr": "📱 Показать QR-код",
                 "btn_instruction": "📖 Инструкция",
+                "instruction_url": None,
                 "btn_switch_server": "🌍 Сменить сервер",
                 "btn_skip_email": "➡️ Продолжить без почты",
                 "btn_go_to_payment": "Перейти к оплате",

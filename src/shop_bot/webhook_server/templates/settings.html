@@ -1019,6 +1019,16 @@
                             <div class="form-hint">URL статьи Telegraph с инструкцией для Linux.</div>
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label" for="instruction_url">Ссылка для кнопки «Инструкция» (общая)</label>
+                            <input class="form-control" type="url" id="instruction_url" name="instruction_url" value="{{ settings.instruction_url or '' }}" placeholder="https://example.com/instruction" />
+                            <div class="form-hint">Если ссылка указана, в меню установки приложений появится отдельная кнопка «Инструкция».</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="btn_instruction">Текст кнопки «Инструкция»</label>
+                            <input class="form-control" type="text" id="btn_instruction" name="btn_instruction" value="{{ settings.btn_instruction or '📌 Инструкция' }}" />
+                        </div>
+
                         <hr />
                         <h3 class="h4">Тексты кнопок</h3>
                         <div class="mb-2 text-secondary">Здесь можно переименовать подписи основных кнопок в боте. Поддерживаются эмодзи. Для кнопки "Мои ключи" доступен плейсхолдер {count} — он будет автоматически заменён на число ключей.</div>

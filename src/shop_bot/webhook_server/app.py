@@ -61,7 +61,7 @@ ALL_SETTINGS_KEYS = [
     "btn_channel", "btn_terms", "btn_privacy", "btn_howto_android", "btn_howto_ios", "btn_howto_windows", "btn_howto_linux",
     # Extra button labels
     "btn_back", "btn_back_to_plans", "btn_back_to_key", "btn_back_to_keys",
-    "btn_extend_key", "btn_show_qr", "btn_instruction", "btn_switch_server",
+    "btn_extend_key", "btn_show_qr", "btn_instruction", "instruction_url", "btn_switch_server",
     "btn_skip_email", "btn_go_to_payment", "btn_check_payment", "btn_pay_with_balance",
     "btn_support_open", "btn_support_new_ticket", "btn_support_my_tickets", "btn_support_external",
     "channel_url", "telegram_bot_token",

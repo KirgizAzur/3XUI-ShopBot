@@ -903,6 +903,14 @@ def create_app_install_links_keyboard(key_id: int) -> InlineKeyboardMarkup:
     """Create keyboard with app installation links for iOS and Android."""
     builder = InlineKeyboardBuilder()
 
+    # Необязательная кнопка «Инструкция» (ссылка задаётся в настройках панели)
+    instruction_url = (get_setting("instruction_url") or "").strip()
+    if instruction_url:
+        builder.button(
+            text=(get_setting("btn_instruction") or "📌 Инструкция"),
+            url=instruction_url,
+        )
+
     builder.button(text="🤖 Happ (Android)", url="https://play.google.com/store/apps/details?id=com.happproxy")
     builder.button(text="🍏 Happ (iOS)", url="https://apps.apple.com/us/app/happ-proxy-utility/id6504287215")
     builder.button(text="💻 Happ (Desktop)", url="https://www.happ.su/main/ru")
