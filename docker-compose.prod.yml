@@ -1,0 +1,49 @@
+# Продакшн-контейнер ShopBot: код в образе, данные и брендинг — с хоста.
+#
+# Запуск:  docker compose -f docker-compose.prod.yml -p shopbot-prod up -d --build
+#
+# Все значения берутся из .env (см. .env.example). Пример для сервера:
+#   SHOPBOT_CONTAINER_NAME=shopbot
+#   SHOPBOT_DATA_DIR=/opt/shopbot-data
+#   SHOPBOT_HOST_ALIAS=panel.example.com:203.0.113.10
+#   SHOPBOT_BRAND_IMG_DIR=/opt/branding/img
+#   SHOPBOT_BANNER=/opt/branding/banner.png
+
+services:
+  shopbot:
+    build: .
+    image: ${SHOPBOT_IMAGE:-shopbot:prod}
+    container_name: ${SHOPBOT_CONTAINER_NAME:-shopbot}
+    restart: unless-stopped
+    environment:
+      SHOPBOT_SECRET_KEY: ${SHOPBOT_SECRET_KEY}
+      SHOPBOT_ROOT: /app/project
+      SHOPBOT_DB_PATH: ${SHOPBOT_DB_PATH:-/data/users.db}
+      SHOPBOT_BACKUPS_DIR: ${SHOPBOT_BACKUPS_DIR:-/data/backups}
+      SHOPBOT_BIND_HOST: 0.0.0.0
+      SHOPBOT_PANEL_PORT: "1488"
+      SHOPBOT_AUTOSTART_BOT: ${SHOPBOT_AUTOSTART_BOT:-true}
+      SHOPBOT_BEHIND_PROXY: "true"
+      SHOPBOT_BASE_PATH: ${SHOPBOT_BASE_PATH:-}
+    extra_hosts:
+      # Позволяет контейнеру ходить на хост по имени домена (если Docker-DNS
+      # резолвит домен в другой контейнер). Переопределяется в .env.
+      - "${SHOPBOT_HOST_ALIAS:-host.docker.internal:host-gateway}"
+    volumes:
+      # users.db и backups/ живут на хосте
+      - ${SHOPBOT_DATA_DIR:-.}:/data
+      # свой брендинг: логотип/иконки и баннер бота (необязательно)
+      - ${SHOPBOT_BRAND_IMG_DIR:-./src/shop_bot/webhook_server/static/img}:/app/project/src/shop_bot/webhook_server/static/img:ro
+      - ${SHOPBOT_BANNER:-./src/shop_bot/images/banner.png}:/app/project/src/shop_bot/images/banner.png:ro
+    networks:
+      - shared
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import socket; s=socket.create_connection(('127.0.0.1',1488), timeout=3); s.close()\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  shared:
+    external: true

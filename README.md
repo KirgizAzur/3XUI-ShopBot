@@ -191,6 +191,27 @@ sudo bash install.sh
 (опционально) токен Telegram-бота с ID администратора. Пароль панели можно
 оставить пустым — он сгенерируется.
 
+### Docker (готовый продакшн-контейнер)
+
+Для сервера с уже установленным Nginx есть отдельный файл
+`docker-compose.prod.yml`: код собирается в образ, а `users.db`, `backups/`
+и ваш брендинг (логотип, баннер бота) остаются на хосте.
+
+```bash
+cp .env.example .env    # заполните SHOPBOT_SECRET_KEY и переменные ниже
+docker compose -f docker-compose.prod.yml -p shopbot up -d --build
+```
+
+Переменные для этого режима (в `.env`):
+
+| Переменная | Назначение |
+|---|---|
+| `SHOPBOT_DATA_DIR` | каталог на хосте с `users.db` и `backups/` |
+| `SHOPBOT_CONTAINER_NAME` | имя контейнера (по умолчанию `shopbot`) |
+| `SHOPBOT_HOST_ALIAS` | `домен:IP` — чтобы контейнер ходил на хост по домену |
+| `SHOPBOT_BRAND_IMG_DIR` | свой каталог `static/img` (логотип, иконки) |
+| `SHOPBOT_BANNER` | свой `banner.png` для Telegram-бота |
+
 ### Docker
 
 ```bash
