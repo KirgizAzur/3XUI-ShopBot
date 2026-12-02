@@ -115,6 +115,12 @@ def create_webhook_app(bot_controller_instance):
     logger.debug(f"Файл login.html существует? -> {os.path.isfile(template_file)}")
     logger.debug("--- КОНЕЦ ДИАГНОСТИКИ ---")
     
+    # Корректные MIME для шрифтов иконок (иначе часть браузеров их не грузит)
+    import mimetypes
+    mimetypes.add_type('font/woff2', '.woff2')
+    mimetypes.add_type('font/woff', '.woff')
+    mimetypes.add_type('font/ttf', '.ttf')
+
     flask_app = Flask(
         __name__,
         template_folder='templates',
