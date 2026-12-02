@@ -45,6 +45,8 @@ include-package-data = true
     "static/css/*",
     "static/js/*",
     "static/img/*",
+    "static/vendor/tabler-icons/*",
+    "static/vendor/tabler-icons/fonts/*",
 ]
 
 [build-system]
